@@ -1,0 +1,41 @@
+{
+  "name": "ui-scout-ai",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev:backend": "tsx backend/server.ts",
+    "dev:frontend": "vite frontend",
+    "build:frontend": "vite build frontend --outDir ../dist/frontend",
+    "build:backend": "esbuild backend/server.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/server.js",
+    "build": "npm run build:frontend && npm run build:backend",
+    "start": "NODE_ENV=production node dist/server.js",
+    "playwright:install": "npx playwright install chromium"
+  },
+  "dependencies": {
+    "@google/genai": "latest",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "playwright": "^1.45.0",
+    "socket.io": "^4.7.5",
+    "socket.io-client": "^4.7.5",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^5.1.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "lucide-react": "^0.400.0",
+    "wouter": "^3.3.5"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.9",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@types/sqlite3": "^3.1.11",
+    "@vitejs/plugin-react": "^4.3.1",
+    "esbuild": "^0.21.5",
+    "tsx": "^4.15.7",
+    "typescript": "^5.5.2",
+    "vite": "^5.3.1"
+  }
+}
