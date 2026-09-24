@@ -1,0 +1,13 @@
+[
+  {
+    "id": "USA-001",
+    "status": "TODO",
+    "priority": 1,
+    "title": "Add JSON Report Generation for Discovered UI Defects",
+    "description": "Implement automated serialization of UI visual bugs and DOM state transitions to `reports/audit_report.json`.",
+    "acceptance_criteria": [
+      "Outputs structured JSON defect report with screenshot references",
+      "Typecheck passes cleanly"
+    ]
+  }
+]
