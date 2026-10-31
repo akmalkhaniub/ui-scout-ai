@@ -50,23 +50,24 @@ export async function analyzePageState(stateId: string): Promise<Insight[]> {
 
   const insights: Insight[] = [];
 
-  // Run UX Critic Agent
-  const uxCriticInsight = await runUXCritic(base64Image, domSummary, consoleLogs, networkFailures);
-  insights.push(...uxCriticInsight);
+  // Run UX Critic Agent and Product Agent concurrently to cut multimodal latency by ~50%
+  const [uxCriticInsight, productInsight] = await Promise.all([
+    runUXCritic(base64Image, domSummary, consoleLogs, networkFailures),
+    runProductAgent(base64Image, domSummary)
+  ]);
+  insights.push(...uxCriticInsight, ...productInsight);
 
-  // Run Product Agent
-  const productInsight = await runProductAgent(base64Image, domSummary);
-  insights.push(...productInsight);
-
-  // For each warning/critical, run Code Architect to suggest fixes
-  for (const ins of insights) {
-    if (ins.severity === 'critical' || ins.severity === 'warning') {
-      const codeFix = await runCodeArchitect(base64Image, domSummary, ins.insight_text);
-      if (codeFix) {
-        ins.suggested_code = codeFix;
-      }
-    }
-  }
+  // Concurrently generate Code Architect fixes for all warning/critical insights
+  await Promise.all(
+    insights
+      .filter((ins) => ins.severity === 'critical' || ins.severity === 'warning')
+      .map(async (ins) => {
+        const codeFix = await runCodeArchitect(base64Image, domSummary, ins.insight_text);
+        if (codeFix) {
+          ins.suggested_code = codeFix;
+        }
+      })
+  );
 
   // Save insights to database
   for (const ins of insights) {
