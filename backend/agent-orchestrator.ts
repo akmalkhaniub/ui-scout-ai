@@ -104,7 +104,7 @@ async function runUXCritic(base64Img: string, domJson: string, logs: string, net
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.8-flash',
       contents: [
         'You are an expert UI/UX Critic Agent. Analyze this webpage screenshot, DOM structure, and browser console/network logs. Identify layout bugs, text cutoffs, accessibility issues, alignment anomalies, or contrast errors. Return your findings as a JSON array of objects with fields: "severity" ("info", "warning", "critical") and "insight_text" (a clear, descriptive summary of the problem). Keep it brief, and only output valid JSON.',
         `DOM Tree Summary: ${domJson}`,
@@ -151,7 +151,7 @@ async function runProductAgent(base64Img: string, domJson: string): Promise<Insi
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.8-flash',
       contents: [
         'You are a Product Consultant Agent. Analyze this page screenshot and its structural elements. Suggest layout changes, conversion optimization tricks, or valuable new features (e.g. social proof widgets, secondary CTAs). Return your findings as a JSON array of objects with fields: "severity" ("info", "warning") and "insight_text". Output ONLY valid JSON.',
         `DOM Structure: ${domJson}`,
@@ -200,7 +200,7 @@ async function runCodeArchitect(base64Img: string, domJson: string, issueText: s
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.8-flash',
       contents: [
         `You are a Code Architect Agent. Write a CSS, HTML, or React code fix for the following issue: "${issueText}". Make sure your code is a precise, drop-in replacement or addition. Return ONLY the code inside a styled code comment block or plain text block without extra markdown descriptions.`,
         `DOM tree tags available: ${domJson}`,
@@ -255,7 +255,7 @@ ${formattedHistory}
 Assistant response:`;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.8-flash',
       contents: [
         prompt,
         {

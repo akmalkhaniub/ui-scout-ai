@@ -1,7 +1,7 @@
 # UI-Scout AI 🎯
 > **Visual QA & Product Consultant**
 
-UI-Scout AI is an autonomous, multi-agent QA testing and product consulting platform. It navigates web applications, performs authentication steps, monitors functional bugs and console traces, and leverages Multimodal AI Agents (using Google Gemini 2.5) to critique visual layouts, suggest conversion rate optimizations, draft CSS/React code fixes, and converse in an interactive design chat.
+UI-Scout AI is an autonomous, multi-agent QA testing and product consulting platform. It navigates web applications, performs authentication steps, monitors functional bugs and console traces, and leverages Multimodal AI Agents (using Google Gemini 3.8 Flash) to critique visual layouts, suggest conversion rate optimizations, draft CSS/React code fixes, and converse in an interactive design chat.
 
 ---
 
@@ -23,7 +23,7 @@ UI-Scout AI is an autonomous, multi-agent QA testing and product consulting plat
 
 * **Frontend:** React (Vite) + Vanilla CSS (Glassmorphism & Glowing Dark Theme) + Socket.io-Client
 * **Backend:** Node.js (Express) + Socket.io + SQLite3 + Playwright Chromium
-* **AI Model Engine:** Gemini 2.5 Flash / Gemini 2.0 (via official `@google/genai` SDK)
+* **AI Model Engine:** Gemini 3.8 Flash / Gemini 3.7 Flash (via official `@google/genai` SDK)
 
 ---
 
