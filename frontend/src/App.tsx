@@ -170,7 +170,7 @@ export default function App() {
 
   const fetchInsights = async (stateId: string) => {
     try {
-      const res = await fetch(`/states/${stateId}/insights`);
+      const res = await fetch(`/api/states/${stateId}/insights`);
       const data = await res.json();
       setStateInsights(data);
     } catch (err) {

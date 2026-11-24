@@ -17,7 +17,12 @@ describe('UI Scout AI State Transitions & AST Scraper', () => {
 
   it('generates deterministic screenshot state identifiers', () => {
     function generateStateId(runId: string, stepIndex: number, action: string): string {
-      return ${runId}_step__;
+      const paddedStep = String(stepIndex).padStart(3, '0');
+      const normalizedAction = action
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '');
+      return `${runId}_step_${paddedStep}_${normalizedAction}`;
     }
 
     const stateId = generateStateId('run-1234', 1, 'CLICK button#submit');
@@ -29,7 +34,7 @@ describe('UI Scout AI State Transitions & AST Scraper', () => {
       const sanitized = { ...attrs };
       const sensitiveKeys = ['password', 'token', 'secret', 'authorization', 'creditcard'];
       for (const [key, val] of Object.entries(sanitized)) {
-        if (sensitiveKeys.some(k => key.toLowerCase().includes(k))) {
+        if (sensitiveKeys.some(k => key.toLowerCase().includes(k) || val.toLowerCase().includes(k))) {
           sanitized[key] = '[REDACTED]';
         }
       }

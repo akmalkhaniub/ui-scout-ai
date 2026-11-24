@@ -8,6 +8,7 @@ import { getDb } from './database.ts';
 import { runCrawler } from './crawler.ts';
 import { analyzePageState, runChatWithAgent } from './agent-orchestrator.ts';
 import { generateVideoWalkthrough } from './video-generator.ts';
+import { generateAuditReport } from './report-generator.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -124,6 +125,15 @@ app.post('/api/runs', async (req, res) => {
 
         io.to(runId).emit('log', { timestamp: new Date().toISOString(), message: 'All AI agent reviews and recommendations generated successfully.' });
 
+        let reportUrl: string | null = null;
+        try {
+          await generateAuditReport(runId);
+          reportUrl = `/api/runs/${runId}/report`;
+          io.to(runId).emit('log', { timestamp: new Date().toISOString(), message: 'JSON defect audit report serialized to reports/audit_report.json.' });
+        } catch (reportErr: any) {
+          console.error(`Error generating JSON audit report for ${runId}:`, reportErr);
+        }
+
         if (generateVideo) {
           io.to(runId).emit('log', { timestamp: new Date().toISOString(), message: 'Initiating video compilation and voiceover synthesis...' });
           try {
@@ -135,7 +145,7 @@ app.post('/api/runs', async (req, res) => {
           }
         }
 
-        io.to(runId).emit('run_finished', { runId });
+        io.to(runId).emit('run_finished', { runId, reportUrl });
 
       } catch (err: any) {
         console.error(`Error executing run ${runId}:`, err);
@@ -166,6 +176,18 @@ app.get('/api/runs/:id', async (req, res) => {
     res.json({ ...run, states, videoUrl: hasVideo ? `/screenshots/${id}/walkthrough.mp4` : null });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// 3b. Generate and return structured JSON defect report
+app.get('/api/runs/:id/report', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const { report } = await generateAuditReport(id);
+    res.json(report);
+  } catch (err: any) {
+    const status = err.message?.includes('not found') ? 404 : 500;
+    res.status(status).json({ error: err.message });
   }
 });
 

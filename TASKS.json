@@ -1,7 +1,7 @@
 [
   {
     "id": "USA-001",
-    "status": "TODO",
+    "status": "DONE",
     "priority": 1,
     "title": "Add JSON Report Generation for Discovered UI Defects",
     "description": "Implement automated serialization of UI visual bugs and DOM state transitions to `reports/audit_report.json`.",

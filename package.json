@@ -9,6 +9,7 @@
     "build:frontend": "vite build frontend --outDir ../dist/frontend",
     "build:backend": "esbuild backend/server.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/server.js",
     "build": "npm run build:frontend && npm run build:backend",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "start": "NODE_ENV=production node dist/server.js",
     "playwright:install": "npx playwright install chromium"
