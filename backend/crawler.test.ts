@@ -1,18 +1,23 @@
 import { describe, it, expect } from 'vitest';
+import { generateRunId, isValidIdentifier, validateTargetUrl } from './validation.ts';
 
-describe('UI Scout AI State Transitions & AST Scraper', () => {
-  it('normalizes target crawl URLs properly', () => {
-    function normalizeUrl(input: string): string {
-      let url = input.trim();
-      if (!url.startsWith('http://') && !url.startsWith('https://')) {
-        url = 'https://' + url;
-      }
-      return new URL(url).toString();
-    }
+describe('UI Scout AI State Transitions & Input Validation', () => {
+  it('normalizes and validates target crawl URLs properly', () => {
+    expect(validateTargetUrl('example.com')).toBe('https://example.com/');
+    expect(validateTargetUrl('http://localhost:3000/app')).toBe('http://localhost:3000/app');
+    expect(validateTargetUrl('https://my-saas.com/login?ref=test')).toBe('https://my-saas.com/login?ref=test');
+    expect(() => validateTargetUrl('file:///etc/passwd')).toThrow(/Unsupported URL protocol/);
+    expect(() => validateTargetUrl('javascript:alert(1)')).toThrow(/Unsupported URL protocol/);
+    expect(() => validateTargetUrl('   ')).toThrow(/required/);
+  });
 
-    expect(normalizeUrl('example.com')).toBe('https://example.com/');
-    expect(normalizeUrl('http://localhost:3000/app')).toBe('http://localhost:3000/app');
-    expect(normalizeUrl('https://my-saas.com/login?ref=test')).toBe('https://my-saas.com/login?ref=test');
+  it('rejects traversal characters in run and state identifiers', () => {
+    const runId = generateRunId();
+    expect(isValidIdentifier(runId)).toBe(true);
+    expect(isValidIdentifier('run_1234-abc')).toBe(true);
+    expect(isValidIdentifier('../etc/passwd')).toBe(false);
+    expect(isValidIdentifier('run/../../secret')).toBe(false);
+    expect(isValidIdentifier('')).toBe(false);
   });
 
   it('generates deterministic screenshot state identifiers', () => {

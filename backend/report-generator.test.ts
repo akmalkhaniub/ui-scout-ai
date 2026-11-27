@@ -43,10 +43,14 @@ describe('UI Scout AI JSON Audit Report Generator (USA-001)', () => {
 
     expect(report.runId).toBe('run-42');
     expect(report.summary.totalStates).toBe(2);
-    expect(report.summary.totalDefects).toBe(2); // 1 network_failure + 1 agent_insight
-    expect(report.summary.bySeverity.critical).toBe(1);
+    expect(report.summary.totalDefects).toBe(3); // 1 console_error + 1 network_failure + 1 agent_insight
+    expect(report.summary.bySeverity.critical).toBe(2);
     expect(report.summary.bySeverity.warning).toBe(1);
     expect(report.stateTransitions[1].screenshotPath).toBe('/screenshots/run-42/screenshot_1.png');
+
+    const consoleDefect = report.defects.find((d) => d.source === 'console_error');
+    expect(consoleDefect?.severity).toBe('critical');
+    expect(consoleDefect?.description).toContain('Unhandled rejection');
 
     const insightDefect = report.defects.find((d) => d.source === 'agent_insight');
     expect(insightDefect?.screenshotPath).toBe('/screenshots/run-42/screenshot_0.png');

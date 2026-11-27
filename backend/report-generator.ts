@@ -115,6 +115,26 @@ export function buildAuditReport(
       networkFailureCount: networkFailures.length,
     });
 
+    for (const logItem of consoleLogs) {
+      const level = typeof logItem === 'object' && logItem !== null ? String(logItem.level || '').toLowerCase() : '';
+      const text =
+        typeof logItem === 'string'
+          ? logItem
+          : String(logItem?.text || logItem?.message || JSON.stringify(logItem));
+      const isError = level === 'error' || text.includes('[Console ERROR]') || text.includes('[JS Exception]');
+      defects.push({
+        defectId: `console-${state.id}-${defects.length + 1}`,
+        stateId: state.id,
+        url: state.url,
+        screenshotPath: state.screenshot_path ?? null,
+        source: 'console_error',
+        agentType: 'console_monitor',
+        severity: isError ? 'critical' : 'warning',
+        description: text,
+        suggestedFix: null,
+      });
+    }
+
     for (const errItem of networkFailures) {
       defects.push({
         defectId: `net-${state.id}-${defects.length + 1}`,

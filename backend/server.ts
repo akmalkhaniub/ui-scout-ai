@@ -9,6 +9,7 @@ import { runCrawler } from './crawler.ts';
 import { analyzePageState, runChatWithAgent } from './agent-orchestrator.ts';
 import { generateVideoWalkthrough } from './video-generator.ts';
 import { generateAuditReport } from './report-generator.ts';
+import { generateRunId, isValidIdentifier, validateTargetUrl } from './validation.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -73,11 +74,14 @@ app.get('/api/runs', async (req, res) => {
 // 2. Start a new run
 app.post('/api/runs', async (req, res) => {
   const { url, username, password, goals, generateVideo } = req.body;
-  if (!url) {
-    return res.status(400).json({ error: 'Target URL is required.' });
+  let normalizedUrl: string;
+  try {
+    normalizedUrl = validateTargetUrl(url);
+  } catch (validationErr: any) {
+    return res.status(400).json({ error: validationErr.message });
   }
 
-  const runId = `run_${Date.now()}`;
+  const runId = generateRunId();
   try {
     const db = await getDb();
     
@@ -85,17 +89,17 @@ app.post('/api/runs', async (req, res) => {
     await db.run(
       'INSERT INTO test_runs (id, url, status) VALUES (?, ?, ?)',
       runId,
-      url,
+      normalizedUrl,
       'running'
     );
 
     // Send immediate response containing run ID
-    res.json({ runId, message: 'Test execution started.' });
+    res.json({ runId, url: normalizedUrl, message: 'Test execution started.' });
 
     // Run Playwright crawler asynchronously
     setTimeout(async () => {
       try {
-        await runCrawler(runId, url, {
+        await runCrawler(runId, normalizedUrl, {
           username,
           password,
           customGoals: goals,
@@ -149,6 +153,11 @@ app.post('/api/runs', async (req, res) => {
 
       } catch (err: any) {
         console.error(`Error executing run ${runId}:`, err);
+        try {
+          await db.run('UPDATE test_runs SET status = ? WHERE id = ?', 'failed', runId);
+        } catch (dbErr) {
+          console.error(`Failed to mark run ${runId} as failed:`, dbErr);
+        }
         io.to(runId).emit('log', { timestamp: new Date().toISOString(), message: `Fatal crawl failure: ${err.message}` });
       }
     }, 500);
@@ -161,6 +170,9 @@ app.post('/api/runs', async (req, res) => {
 // 3. Get single run details (with page states)
 app.get('/api/runs/:id', async (req, res) => {
   const { id } = req.params;
+  if (!isValidIdentifier(id)) {
+    return res.status(400).json({ error: 'Invalid run identifier.' });
+  }
   try {
     const db = await getDb();
     const run = await db.get('SELECT * FROM test_runs WHERE id = ?', id);
@@ -182,6 +194,9 @@ app.get('/api/runs/:id', async (req, res) => {
 // 3b. Generate and return structured JSON defect report
 app.get('/api/runs/:id/report', async (req, res) => {
   const { id } = req.params;
+  if (!isValidIdentifier(id)) {
+    return res.status(400).json({ error: 'Invalid run identifier.' });
+  }
   try {
     const { report } = await generateAuditReport(id);
     res.json(report);
@@ -194,6 +209,9 @@ app.get('/api/runs/:id/report', async (req, res) => {
 // 4. Get insights for a specific page state
 app.get('/api/states/:id/insights', async (req, res) => {
   const { id } = req.params;
+  if (!isValidIdentifier(id)) {
+    return res.status(400).json({ error: 'Invalid state identifier.' });
+  }
   try {
     const db = await getDb();
     const insights = await db.all('SELECT * FROM agent_insights WHERE state_id = ?', id);
@@ -206,6 +224,9 @@ app.get('/api/states/:id/insights', async (req, res) => {
 // 5. Submit user questions to the chat assistant
 app.post('/api/states/:id/chat', async (req, res) => {
   const { id } = req.params;
+  if (!isValidIdentifier(id)) {
+    return res.status(400).json({ error: 'Invalid state identifier.' });
+  }
   const { messages } = req.body; // array of {role, content}
   if (!messages || !Array.isArray(messages)) {
     return res.status(400).json({ error: 'Messages array is required.' });
